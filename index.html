@@ -69,6 +69,115 @@
       white-space: pre-wrap;
       word-break: break-word;
     }
+
+    /* ─── RESPONSIVE WORKSPACE SHELL (PORTRAIT COMPACT + LANDSCAPE SLIM SIDEBAR + COLLAPSIBLE) ─── */
+    #appContainer {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    #appContainer.hidden {
+      display: none !important;
+    }
+    #workspaceSidebar {
+      background-color: #FFFDF9;
+      border-bottom: 1px solid #E6D8C0;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      transition: all 0.2s ease;
+    }
+    #workspaceMain {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Portrait Phone: Super Compact Header (1 baris mini + panel navigasi collapsible/drag) */
+    @media (orientation: portrait) and (max-width: 1023px) {
+      #sidebarInner {
+        padding: 0.5rem 0.75rem;
+      }
+      .portrait-hide-desktop {
+        display: none;
+      }
+      #collapsibleNavArea {
+        overflow: hidden;
+        transition: max-height 0.24s ease, opacity 0.2s ease, margin-top 0.2s ease;
+        max-height: 120px;
+        opacity: 1;
+        margin-top: 0.45rem;
+      }
+      #workspaceSidebar.nav-collapsed #collapsibleNavArea {
+        max-height: 0;
+        opacity: 0;
+        margin-top: 0;
+        pointer-events: none;
+      }
+    }
+
+    /* Landscape Phone / Tablet / Desktop: Sidebar Ramping di Samping Kiri */
+    @media (orientation: landscape), (min-width: 1024px) {
+      #appContainer {
+        flex-direction: row;
+        align-items: stretch;
+      }
+      #workspaceSidebar {
+        width: 224px;
+        flex-shrink: 0;
+        border-bottom: none;
+        border-right: 1px solid #E6D8C0;
+        height: 100vh;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      #workspaceSidebar.sidebar-slim {
+        width: 64px;
+      }
+      #workspaceSidebar.sidebar-slim .slim-hide {
+        display: none !important;
+      }
+      #workspaceSidebar.sidebar-slim .nav-tab {
+        justify-content: center;
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+      }
+      #workspaceSidebar.sidebar-slim #sidebarInner {
+        padding: 0.65rem 0.45rem;
+        align-items: center;
+      }
+      #sidebarInner {
+        padding: 0.85rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+      #brandHeaderRow {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+      #navMenuList {
+        flex-direction: column;
+        overflow-x: visible;
+        border-top: none;
+        padding-top: 0;
+      }
+      #portraitDragBar {
+        display: none !important;
+      }
+    }
+
+    @media (min-width: 1280px) {
+      #workspaceSidebar {
+        width: 256px;
+      }
+      #sidebarInner {
+        padding: 1.25rem;
+        gap: 1rem;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen">
@@ -76,23 +185,23 @@
   <!-- LOGIN SCREEN -->
   <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color: #FDF8EE;">
     <div class="w-full max-w-md rounded-3xl shadow-xl overflow-hidden warm-card">
-      <div class="p-7 text-center border-b" style="background-color: #F7EFE0; border-color: #E6D8C0;">
-        <div class="w-24 h-24 rounded-2xl mx-auto mb-3.5 overflow-hidden shadow-md border-2" style="border-color: #E6D8C0; background-color: #FDF8EE;">
+      <div class="p-6 text-center border-b" style="background-color: #F7EFE0; border-color: #E6D8C0;">
+        <div class="w-20 h-20 rounded-2xl mx-auto mb-3 overflow-hidden shadow-md border-2" style="border-color: #E6D8C0; background-color: #FDF8EE;">
           <img id="brandLogoImg" src="logo.jpg" onerror="this.style.display='none'" alt="Meyow Dimsum" class="w-full h-full object-cover" />
         </div>
-        <h1 class="text-2xl font-extrabold tracking-tight" style="color: #5C130B;">MEYOW DIMSUM</h1>
-        <p class="text-xs font-medium mt-1" style="color: #7C5C4E;">Sistem Kasir & Operasional Cabang</p>
+        <h1 class="text-xl font-extrabold tracking-tight" style="color: #5C130B;">MEYOW DIMSUM</h1>
+        <p class="text-xs font-medium mt-0.5" style="color: #7C5C4E;">Sistem Kasir & Operasional Cabang</p>
       </div>
-      <form id="loginForm" onsubmit="event.preventDefault(); handleLogin();" class="p-6 space-y-4">
+      <form id="loginForm" onsubmit="event.preventDefault(); handleLogin();" class="p-5 space-y-3.5">
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: #7C5C4E;">Pilih Lokasi Cabang</label>
           <div class="grid grid-cols-2 gap-2.5">
             <button type="button" id="btnBranchCondet" onclick="selectLoginBranch('condet')"
-              class="branch-btn active p-3 rounded-xl font-bold text-sm text-center transition">
+              class="branch-btn active p-2.5 rounded-xl font-bold text-sm text-center transition">
               Condet (Pusat)
             </button>
             <button type="button" id="btnBranchPonlab" onclick="selectLoginBranch('ponlab')"
-              class="branch-btn p-3 rounded-xl font-bold text-sm text-center transition">
+              class="branch-btn p-2.5 rounded-xl font-bold text-sm text-center transition">
               Pondok Labu
             </button>
           </div>
@@ -102,7 +211,7 @@
           <div class="relative">
             <input type="password" id="loginPassword" placeholder="Masukkan kata sandi..." autocomplete="current-password"
               onkeydown="if(event.key==='Enter'){event.preventDefault();handleLogin();}"
-              class="w-full pl-4 pr-11 py-3 rounded-xl warm-input font-medium text-sm" />
+              class="w-full pl-4 pr-11 py-2.5 rounded-xl warm-input font-medium text-sm" />
             <button type="button" onclick="togglePasswordVisibility()" title="Tampilkan / Sembunyikan Sandi"
               class="absolute inset-y-0 right-3 flex items-center text-xs font-bold" style="color: #7C5C4E;">
               <svg id="eyeIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -114,7 +223,7 @@
         </div>
         <p id="loginError" class="text-xs font-semibold hidden" style="color: #C81E1E;">Kata sandi tidak sesuai dengan cabang yang dipilih.</p>
         <button type="submit"
-          class="w-full py-3.5 rounded-xl text-white font-bold text-sm shadow-md transition active:scale-[0.99] cursor-pointer"
+          class="w-full py-3 rounded-xl text-white font-bold text-sm shadow-md transition active:scale-[0.99] cursor-pointer"
           style="background-color: #5C130B;">
           Masuk ke Sistem
         </button>
@@ -122,101 +231,140 @@
     </div>
   </div>
 
-  <!-- MAIN WORKSPACE (SIDEBAR + CONTENT) -->
-  <div id="appContainer" class="hidden min-h-screen flex flex-col lg:flex-row">
+  <!-- MAIN WORKSPACE -->
+  <div id="appContainer" class="hidden">
 
-    <!-- SIDEBAR (DESKTOP) / TOP HEADER (MOBILE) -->
-    <aside class="lg:w-72 shrink-0 flex flex-col justify-between border-b lg:border-b-0 lg:border-r sticky top-0 z-30"
-      style="background-color: #FFFDF9; border-color: #E6D8C0;">
-      <div class="p-4 lg:p-6 space-y-5">
-        <!-- Brand Identity -->
-        <div class="flex items-center justify-between lg:block">
-          <div class="flex items-center gap-3 lg:block">
-            <img src="logo.jpg" onerror="this.style.display='none'" alt="Meyow Dimsum"
-              class="w-11 h-11 lg:w-16 lg:h-16 rounded-2xl object-cover border shadow-sm lg:mb-3" style="border-color: #E6D8C0;" />
-            <div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <h2 id="headerBranchName" class="font-extrabold text-base lg:text-lg leading-tight" style="color: #5C130B;">Meyow Dimsum</h2>
-                <span id="headerRoleBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md"
-                  style="background-color: #FDECE2; color: #E85D1A; border: 1px solid #F7C6A8;">PUSAT</span>
+    <!-- SIDEBAR (LANDSCAPE / DESKTOP) & COMPACT COLLAPSIBLE TOP BAR (PORTRAIT) -->
+    <aside id="workspaceSidebar" class="no-scrollbar">
+      <div id="sidebarInner">
+
+        <!-- BARIS UTAMA: LOGO + NAMA CABANG + KASIR RINGKAS + TOMBOL TOGGLE -->
+        <div id="brandHeaderRow" class="flex items-center justify-between gap-2">
+          <!-- Brand + Toggle Sidebar Slim (Landscape/Desktop) -->
+          <div class="flex items-center justify-between w-full gap-2 min-w-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <img src="logo.jpg" onerror="this.style.display='none'" alt="Meyow Dimsum"
+                class="w-8 h-8 lg:w-11 lg:h-11 rounded-xl object-cover border shrink-0" style="border-color: #E6D8C0;" />
+              <div class="min-w-0 slim-hide">
+                <div class="flex items-center gap-1.5">
+                  <h2 id="headerBranchName" class="font-extrabold text-xs sm:text-sm leading-tight truncate" style="color: #5C130B;">Meyow Dimsum</h2>
+                  <span id="headerRoleBadge" class="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0"
+                    style="background-color: #FDECE2; color: #E85D1A; border: 1px solid #F7C6A8;">PUSAT</span>
+                </div>
+                <p id="syncStatus" class="text-[10px] font-medium truncate" style="color: #7C5C4E;">Menghubungkan...</p>
               </div>
-              <p id="syncStatus" class="text-[11px] font-medium mt-1" style="color: #7C5C4E;">Menghubungkan ke spreadsheet...</p>
             </div>
+
+            <!-- Tombol Lipat Sidebar (Muncul di Landscape / Desktop) -->
+            <button type="button" onclick="toggleLandscapeSidebar()" title="Perkecil / Perlebar Panel Samping"
+              class="hidden landscape:flex lg:flex items-center justify-center w-7 h-7 rounded-lg border shrink-0 cursor-pointer hover:opacity-80"
+              style="border-color: #E6D8C0; background-color: #FDF8EE; color: #5C130B;">
+              <svg id="sidebarCollapseIcon" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+              </svg>
+            </button>
           </div>
 
-          <!-- Mobile Quick Actions -->
-          <div class="flex items-center gap-1.5 lg:hidden">
-            <button type="button" onclick="fetchBranchData(true)" title="Sinkronisasi Ulang"
-              class="p-2.5 rounded-xl border text-xs font-bold" style="border-color: #E6D8C0; background-color: #FDF8EE; color: #5C130B;">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <!-- Quick Controls di Portrait (Kasir Mini + Refresh + Toggle Menu + Keluar) -->
+          <div class="flex items-center gap-1 shrink-0 landscape:hidden lg:hidden">
+            <select id="kasirSelectMobile" onchange="syncKasirFromMobile()" aria-label="Petugas Kasir"
+              class="max-w-[92px] px-2 py-1.5 rounded-lg font-bold text-[11px] border focus:outline-none truncate"
+              style="background-color: #F5E6C8; border-color: #E2C999; color: #5C130B;">
+              <option value="">Kasir</option>
+            </select>
+
+            <button type="button" onclick="fetchBranchData(true)" title="Muat Ulang Data"
+              class="p-1.5 rounded-lg border" style="border-color: #E6D8C0; background-color: #FDF8EE; color: #5C130B;">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
             </button>
-            <button type="button" onclick="logout()" class="px-3 py-2 rounded-xl text-xs font-bold border"
-              style="border-color: #E6D8C0; background-color: #FDECE2; color: #5C130B;">
-              Keluar
+
+            <button type="button" id="btnPortraitNavToggle" onclick="togglePortraitNav()" title="Buka / Tutup Menu Navigasi"
+              class="flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-bold border"
+              style="border-color: #E85D1A; background-color: #FDECE2; color: #5C130B;">
+              <span id="activeTabShortLabel">Kasir</span>
+              <svg id="portraitToggleChevron" class="w-3 h-3 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
             </button>
           </div>
         </div>
 
-        <!-- Kasir Selector & Sync -->
-        <div class="space-y-2.5">
+        <!-- Kasir Selector & Sync (Landscape & Desktop) -->
+        <div class="hidden landscape:block lg:block space-y-2 slim-hide">
           <div>
-            <label class="hidden lg:block text-[11px] font-bold uppercase tracking-wider mb-1" style="color: #7C5C4E;">Petugas / Kasir</label>
+            <label class="block text-[10px] font-bold uppercase tracking-wider mb-1" style="color: #7C5C4E;">Petugas / Kasir</label>
             <div class="relative">
               <select id="kasirSelect" onchange="saveKasir()"
-                class="w-full appearance-none px-3.5 py-2.5 rounded-xl font-bold text-xs sm:text-sm border focus:outline-none cursor-pointer"
+                class="w-full appearance-none px-3 py-2 rounded-xl font-bold text-xs border focus:outline-none cursor-pointer"
                 style="background-color: #F5E6C8; border-color: #E2C999; color: #5C130B;">
                 <option value="">Pilih Petugas</option>
               </select>
-              <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center" style="color: #5C130B;">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              <div class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center" style="color: #5C130B;">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
               </div>
             </div>
           </div>
 
           <button type="button" onclick="fetchBranchData(true)"
-            class="hidden lg:flex w-full items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-xs font-bold transition hover:opacity-90 cursor-pointer"
+            class="flex w-full items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl border text-[11px] font-bold transition hover:opacity-90 cursor-pointer"
             style="background-color: #FDF8EE; border-color: #E6D8C0; color: #5C130B;">
-            <svg class="w-3.5 h-3.5" style="color: #E85D1A;" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <svg class="w-3.5 h-3.5 shrink-0" style="color: #E85D1A;" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
             <span>Muat Ulang Data</span>
           </button>
         </div>
 
-        <!-- Navigation Menu -->
-        <nav class="flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t lg:border-t-0" style="border-color: #EFE5D1;">
-          <button type="button" onclick="switchTab('kasir')" id="tab-kasir"
-            class="nav-tab flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-left cursor-pointer">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-            <span>Penjualan & Kasir</span>
-          </button>
+        <!-- AREA MENU NAVIGASI (Bisa di-drag / klik untuk buka-tutup di HP Portrait) -->
+        <div id="collapsibleNavArea">
+          <nav id="navMenuList" class="flex gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t" style="border-color: #EFE5D1;">
+            <button type="button" onclick="switchTab('kasir')" id="tab-kasir" title="Penjualan & Kasir"
+              class="nav-tab flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition text-left cursor-pointer">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+              <span class="slim-hide">Penjualan & Kasir</span>
+            </button>
 
-          <button type="button" onclick="switchTab('pengeluaran')" id="tab-pengeluaran"
-            class="nav-tab flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-left cursor-pointer">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
-            <span>Pengeluaran</span>
-          </button>
+            <button type="button" onclick="switchTab('pengeluaran')" id="tab-pengeluaran" title="Pengeluaran"
+              class="nav-tab flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition text-left cursor-pointer">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
+              <span class="slim-hide">Pengeluaran</span>
+            </button>
 
-          <button type="button" onclick="switchTab('mutasi')" id="tab-mutasi"
-            class="nav-tab flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-left cursor-pointer">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-            <span id="mutasiTabLabel">Mutasi Barang</span>
-          </button>
+            <button type="button" onclick="switchTab('mutasi')" id="tab-mutasi" title="Mutasi Barang"
+              class="nav-tab flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition text-left cursor-pointer">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+              <span id="mutasiTabLabel" class="slim-hide">Mutasi Barang</span>
+            </button>
 
-          <button type="button" onclick="switchTab('riwayat')" id="tab-riwayat"
-            class="nav-tab flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-left cursor-pointer">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <span>Riwayat Sesi</span>
-          </button>
-        </nav>
+            <button type="button" onclick="switchTab('riwayat')" id="tab-riwayat" title="Riwayat Sesi"
+              class="nav-tab flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition text-left cursor-pointer">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span class="slim-hide">Riwayat Sesi</span>
+            </button>
+
+            <!-- Tombol Keluar khusus di dalam drawer Portrait agar tidak memakan baris atas -->
+            <button type="button" onclick="logout()"
+              class="landscape:hidden lg:hidden flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap border"
+              style="border-color: #E6D8C0; background-color: #FDECE2; color: #5C130B;">
+              <span>Keluar</span>
+            </button>
+          </nav>
+        </div>
       </div>
 
-      <!-- Sidebar Footer -->
-      <div class="hidden lg:block p-6 border-t space-y-3" style="border-color: #EFE5D1;">
-        <div class="p-3 rounded-xl text-xs" style="background-color: #FDF8EE; border: 1px solid #E6D8C0;">
+      <!-- Drag / Tap Handle Bar khusus HP Portrait -->
+      <div id="portraitDragBar" onclick="togglePortraitNav()"
+        class="landscape:hidden lg:hidden flex items-center justify-center py-1 cursor-pointer select-none border-t"
+        style="background-color: #FAF3E6; border-color: #EFE5D1;">
+        <div class="w-9 h-1 rounded-full" style="background-color: #D2BFA0;"></div>
+      </div>
+
+      <!-- Sidebar Footer (Landscape & Desktop) -->
+      <div class="hidden landscape:block lg:block p-3.5 border-t space-y-2.5 slim-hide" style="border-color: #EFE5D1;">
+        <div class="p-2.5 rounded-xl text-[11px]" style="background-color: #FDF8EE; border: 1px solid #E6D8C0;">
           <p class="font-bold" style="color: #5C130B;">Printer Thermal RawBT</p>
-          <p id="sidebarSyncDetail" class="mt-0.5" style="color: #7C5C4E;">Khusus perangkat Android + RawBT</p>
+          <p id="sidebarSyncDetail" class="mt-0.5 leading-snug" style="color: #7C5C4E;">Khusus perangkat Android + RawBT</p>
         </div>
         <button type="button" onclick="logout()"
-          class="w-full py-2.5 px-4 rounded-xl text-xs font-bold border transition hover:opacity-90 cursor-pointer"
+          class="w-full py-2 px-3 rounded-xl text-xs font-bold border transition hover:opacity-90 cursor-pointer"
           style="border-color: #E6D8C0; background-color: #FDECE2; color: #5C130B;">
           Ganti Cabang / Keluar
         </button>
@@ -224,37 +372,37 @@
     </aside>
 
     <!-- MAIN CONTENT AREA -->
-    <div class="flex-1 p-3 sm:p-5 lg:p-7 overflow-y-auto">
+    <div id="workspaceMain" class="p-2.5 sm:p-4 lg:p-6 overflow-y-auto">
 
       <!-- VIEW 1: KASIR PENJUALAN -->
-      <main id="view-kasir" class="max-w-7xl mx-auto grid grid-cols-1 xl:grid-cols-12 gap-5">
+      <main id="view-kasir" class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-4">
         <!-- MENU CATALOG -->
-        <div class="xl:col-span-7 2xl:col-span-8 flex flex-col gap-4">
-          <div class="warm-card p-3.5 rounded-2xl shadow-sm flex flex-col sm:flex-row gap-2.5">
+        <div class="md:col-span-7 xl:col-span-8 flex flex-col gap-3">
+          <div class="warm-card p-2.5 sm:p-3 rounded-2xl shadow-sm flex flex-col sm:flex-row gap-2">
             <div class="relative flex-1">
-              <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2" style="color: #7C5C4E;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-              <input type="text" id="searchMenu" oninput="renderMenu()" placeholder="Cari varian dimsum atau add-on..."
-                class="w-full pl-10 pr-3.5 py-2 rounded-xl text-sm warm-input" />
+              <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2" style="color: #7C5C4E;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <input type="text" id="searchMenu" oninput="renderMenu()" placeholder="Cari varian dimsum..."
+                class="w-full pl-9 pr-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm warm-input" />
             </div>
             <div id="categoryFilter" class="flex gap-1.5 overflow-x-auto no-scrollbar">
-              <button type="button" onclick="setMenuFilter('ALL')" class="menu-cat-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">Semua</button>
-              <button type="button" onclick="setMenuFilter('Kukus')" class="menu-cat-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">Kukus</button>
-              <button type="button" onclick="setMenuFilter('Goreng')" class="menu-cat-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">Goreng</button>
-              <button type="button" onclick="setMenuFilter('Bakar')" class="menu-cat-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">Bakar</button>
-              <button type="button" onclick="setMenuFilter('Pax')" class="menu-cat-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">Party / Cake</button>
+              <button type="button" onclick="setMenuFilter('ALL')" class="menu-cat-btn px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">Semua</button>
+              <button type="button" onclick="setMenuFilter('Kukus')" class="menu-cat-btn px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">Kukus</button>
+              <button type="button" onclick="setMenuFilter('Goreng')" class="menu-cat-btn px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">Goreng</button>
+              <button type="button" onclick="setMenuFilter('Bakar')" class="menu-cat-btn px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">Bakar</button>
+              <button type="button" onclick="setMenuFilter('Pax')" class="menu-cat-btn px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">Party / Cake</button>
             </div>
           </div>
 
-          <div id="menuGrid" class="grid grid-cols-2 sm:grid-cols-3 2xl:grid-cols-4 gap-3"></div>
+          <div id="menuGrid" class="grid grid-cols-2 sm:grid-cols-3 2xl:grid-cols-4 gap-2.5"></div>
         </div>
 
         <!-- ORDER CHECKOUT PANEL -->
-        <div class="xl:col-span-5 2xl:col-span-4">
-          <div class="warm-card rounded-2xl shadow-sm p-5 sticky top-5 flex flex-col gap-3.5">
-            <div class="flex items-center justify-between border-b pb-3" style="border-color: #EFE5D1;">
+        <div class="md:col-span-5 xl:col-span-4">
+          <div class="warm-card rounded-2xl shadow-sm p-4 sm:p-5 sticky top-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between border-b pb-2.5" style="border-color: #EFE5D1;">
               <div>
                 <div class="flex items-center gap-2">
-                  <h3 class="font-extrabold text-base" style="color: #5C130B;">Item Dipilih</h3>
+                  <h3 class="font-extrabold text-sm sm:text-base" style="color: #5C130B;">Item Dipilih</h3>
                   <span id="cartCountBadge" class="hidden text-[11px] font-extrabold px-2 py-0.5 rounded-full text-white" style="background-color: #E85D1A;">0</span>
                 </div>
                 <p class="text-[11px]" style="color: #7C5C4E;">Tap menu di samping untuk menambahkan</p>
@@ -264,26 +412,26 @@
               </button>
             </div>
 
-            <div id="cartList" class="space-y-2 max-h-[30vh] overflow-y-auto pr-1">
-              <p class="text-xs text-center py-8" style="color: #7C5C4E;">Belum ada item dipilih.</p>
+            <div id="cartList" class="space-y-2 max-h-[28vh] overflow-y-auto pr-1">
+              <p class="text-xs text-center py-6" style="color: #7C5C4E;">Belum ada item dipilih.</p>
             </div>
 
-            <div class="border-t pt-3.5 space-y-3 text-xs" style="border-color: #EFE5D1;">
+            <div class="border-t pt-3 space-y-2.5 text-xs" style="border-color: #EFE5D1;">
               <!-- Diskon Rp / Diskon % / Admin Toggle -->
               <div>
                 <div class="flex items-center justify-between mb-1.5">
                   <label class="font-bold" style="color: #7C5C4E;">Penyesuaian Harga</label>
                   <div class="flex gap-1">
                     <button type="button" id="btnAdjDiskonRp" onclick="setAdjType('diskon_rp')"
-                      class="px-2 py-1 rounded-lg text-[11px] font-bold border transition">
+                      class="px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold border transition">
                       Diskon (Rp)
                     </button>
                     <button type="button" id="btnAdjDiskonPct" onclick="setAdjType('diskon_pct')"
-                      class="px-2 py-1 rounded-lg text-[11px] font-bold border transition">
+                      class="px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold border transition">
                       Diskon (%)
                     </button>
                     <button type="button" id="btnAdjAdmin" onclick="setAdjType('admin')"
-                      class="px-2 py-1 rounded-lg text-[11px] font-bold border transition">
+                      class="px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold border transition">
                       Admin (+)
                     </button>
                   </div>
@@ -296,7 +444,7 @@
               </div>
 
               <!-- Ringkasan Order -->
-              <div class="p-3.5 rounded-xl space-y-1.5 border" style="background-color: #FDF8EE; border-color: #E6D8C0;">
+              <div class="p-3 rounded-xl space-y-1.5 border" style="background-color: #FDF8EE; border-color: #E6D8C0;">
                 <div class="flex justify-between" style="color: #7C5C4E;">
                   <span>Subtotal</span>
                   <span id="subtotalText" class="font-bold" style="color: #3B120B;">Rp 0</span>
@@ -305,7 +453,7 @@
                   <span id="adjSummaryLabel">Diskon</span>
                   <span id="discountText" class="font-bold" style="color: #E85D1A;">- Rp 0</span>
                 </div>
-                <div class="flex justify-between text-base font-extrabold pt-1.5 border-t" style="border-color: #E6D8C0; color: #5C130B;">
+                <div class="flex justify-between text-sm sm:text-base font-extrabold pt-1.5 border-t" style="border-color: #E6D8C0; color: #5C130B;">
                   <span>Total Bayar</span>
                   <span id="grandTotalText">Rp 0</span>
                 </div>
@@ -317,14 +465,14 @@
                 <input type="text" id="custName" placeholder="Isi nama pembeli..." class="w-full px-3 py-2 rounded-xl warm-input" />
               </div>
 
-              <div class="grid grid-cols-2 gap-2.5">
+              <div class="grid grid-cols-2 gap-2">
                 <div>
                   <label class="font-bold block mb-1" style="color: #7C5C4E;">Metode Bayar</label>
-                  <select id="payMethod" onchange="onPembayaranChange()" class="w-full px-3 py-2 rounded-xl warm-input font-semibold"></select>
+                  <select id="payMethod" onchange="onPembayaranChange()" class="w-full px-2.5 py-2 rounded-xl warm-input font-semibold"></select>
                 </div>
                 <div>
                   <label class="font-bold block mb-1" style="color: #7C5C4E;">Bank / Dompet</label>
-                  <select id="payBank" class="w-full px-3 py-2 rounded-xl warm-input font-semibold"></select>
+                  <select id="payBank" class="w-full px-2.5 py-2 rounded-xl warm-input font-semibold"></select>
                 </div>
               </div>
 
@@ -342,7 +490,7 @@
 
               <div class="space-y-2 pt-1">
                 <button type="button" id="btnSubmitSale" onclick="openPreviewStruk()"
-                  class="w-full py-3.5 rounded-xl text-white font-extrabold text-sm shadow-md transition active:scale-[0.99] cursor-pointer"
+                  class="w-full py-3 rounded-xl text-white font-extrabold text-sm shadow-md transition active:scale-[0.99] cursor-pointer"
                   style="background-color: #5C130B;">
                   Preview & Simpan Penjualan
                 </button>
@@ -359,21 +507,21 @@
 
       <!-- VIEW 2: PENGELUARAN -->
       <section id="view-pengeluaran" class="hidden max-w-3xl mx-auto">
-        <div class="warm-card rounded-2xl shadow-sm p-6 space-y-5">
-          <div class="border-b pb-3.5" style="border-color: #EFE5D1;">
-            <h3 class="font-extrabold text-lg" style="color: #5C130B;">Pencatatan Pengeluaran</h3>
+        <div class="warm-card rounded-2xl shadow-sm p-4 sm:p-6 space-y-4">
+          <div class="border-b pb-3" style="border-color: #EFE5D1;">
+            <h3 class="font-extrabold text-base sm:text-lg" style="color: #5C130B;">Pencatatan Pengeluaran</h3>
             <p class="text-xs mt-0.5" style="color: #7C5C4E;">Pilih item dari daftar Settings (Kolom V) — kategori (Kolom U) otomatis terisi sejajar dan tetap bisa diubah.</p>
           </div>
 
           <div id="pengeluaranItems" class="space-y-3"></div>
 
           <button type="button" onclick="addPengeluaranItem()"
-            class="w-full py-3 rounded-xl border border-dashed text-xs font-bold transition hover:border-[#E85D1A] cursor-pointer"
+            class="w-full py-2.5 rounded-xl border border-dashed text-xs font-bold transition hover:border-[#E85D1A] cursor-pointer"
             style="border-color: #C9B390; color: #5C130B; background-color: #FDF8EE;">
             + Tambah Item Pengeluaran
           </button>
 
-          <div class="p-4 rounded-xl border space-y-1.5 text-xs" style="background-color: #FDF8EE; border-color: #E6D8C0;">
+          <div class="p-3.5 rounded-xl border space-y-1.5 text-xs" style="background-color: #FDF8EE; border-color: #E6D8C0;">
             <div id="pengeluaranSubtotals" class="space-y-1"></div>
             <div class="flex justify-between text-base font-extrabold pt-2 border-t" style="border-color: #E6D8C0; color: #5C130B;">
               <span>Total Pengeluaran</span>
@@ -384,16 +532,16 @@
           <div class="grid grid-cols-2 gap-3 text-xs">
             <div>
               <label class="font-bold block mb-1" style="color: #7C5C4E;">Metode Pembayaran</label>
-              <select id="expPayment" onchange="autoFillExpenseBank()" class="w-full px-3 py-2.5 rounded-xl warm-input font-semibold"></select>
+              <select id="expPayment" onchange="autoFillExpenseBank()" class="w-full px-3 py-2 rounded-xl warm-input font-semibold"></select>
             </div>
             <div>
               <label class="font-bold block mb-1" style="color: #7C5C4E;">Bank / Dompet</label>
-              <select id="expBank" class="w-full px-3 py-2.5 rounded-xl warm-input font-semibold"></select>
+              <select id="expBank" class="w-full px-3 py-2 rounded-xl warm-input font-semibold"></select>
             </div>
           </div>
 
           <button type="button" id="btnSubmitExpense" onclick="submitExpense()"
-            class="w-full py-3.5 rounded-xl text-white font-bold text-sm shadow-md transition active:scale-[0.99] cursor-pointer"
+            class="w-full py-3 rounded-xl text-white font-bold text-sm shadow-md transition active:scale-[0.99] cursor-pointer"
             style="background-color: #5C130B;">
             Simpan Pengeluaran ke Sheet
           </button>
@@ -402,21 +550,21 @@
 
       <!-- VIEW 3: MUTASI BARANG -->
       <section id="view-mutasi" class="hidden max-w-3xl mx-auto">
-        <div class="warm-card rounded-2xl shadow-sm p-6 space-y-5">
-          <div class="border-b pb-3.5" style="border-color: #EFE5D1;">
-            <h3 id="mutasiTitle" class="font-extrabold text-lg" style="color: #5C130B;">Terima Barang dari Pusat</h3>
+        <div class="warm-card rounded-2xl shadow-sm p-4 sm:p-6 space-y-4">
+          <div class="border-b pb-3" style="border-color: #EFE5D1;">
+            <h3 id="mutasiTitle" class="font-extrabold text-base sm:text-lg" style="color: #5C130B;">Terima Barang dari Pusat</h3>
             <p id="mutasiSubtitle" class="text-xs mt-0.5" style="color: #7C5C4E;">Catat barang masuk dari pusat ke sheet Receive.</p>
           </div>
 
           <div id="mutasiItems" class="space-y-3"></div>
 
           <button type="button" onclick="addMutasiItemRow()"
-            class="w-full py-3 rounded-xl border border-dashed text-xs font-bold transition hover:border-[#E85D1A] cursor-pointer"
+            class="w-full py-2.5 rounded-xl border border-dashed text-xs font-bold transition hover:border-[#E85D1A] cursor-pointer"
             style="border-color: #C9B390; color: #5C130B; background-color: #FDF8EE;">
             + Tambah Item Barang
           </button>
 
-          <div class="p-4 rounded-xl border space-y-1.5 text-xs" style="background-color: #FDF8EE; border-color: #E6D8C0;">
+          <div class="p-3.5 rounded-xl border space-y-1.5 text-xs" style="background-color: #FDF8EE; border-color: #E6D8C0;">
             <div id="mutasiSubtotals" class="space-y-1"></div>
             <div class="flex justify-between text-base font-extrabold pt-2 border-t" style="border-color: #E6D8C0; color: #5C130B;">
               <span>Total Nilai Barang</span>
@@ -425,7 +573,7 @@
           </div>
 
           <button type="button" id="btnSubmitMutasi" onclick="submitMutasi()"
-            class="w-full py-3.5 rounded-xl text-white font-bold text-sm shadow-md transition active:scale-[0.99] cursor-pointer"
+            class="w-full py-3 rounded-xl text-white font-bold text-sm shadow-md transition active:scale-[0.99] cursor-pointer"
             style="background-color: #5C130B;">
             Simpan Data ke Sheet
           </button>
@@ -434,10 +582,10 @@
 
       <!-- VIEW 4: RIWAYAT SESI -->
       <section id="view-riwayat" class="hidden max-w-4xl mx-auto">
-        <div class="warm-card rounded-2xl shadow-sm p-6 space-y-4">
-          <div class="flex items-center justify-between border-b pb-3.5" style="border-color: #EFE5D1;">
+        <div class="warm-card rounded-2xl shadow-sm p-4 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b pb-3" style="border-color: #EFE5D1;">
             <div>
-              <h3 class="font-extrabold text-lg" style="color: #5C130B;">Riwayat Transaksi Sesi Ini</h3>
+              <h3 class="font-extrabold text-base sm:text-lg" style="color: #5C130B;">Riwayat Transaksi Sesi Ini</h3>
               <p class="text-xs mt-0.5" style="color: #7C5C4E;">Log transaksi sesi aktif dari perangkat ini.</p>
             </div>
             <button type="button" onclick="clearSessionHistory()" class="text-xs font-bold px-3 py-1.5 rounded-lg" style="background-color: #FDECE2; color: #E85D1A;">
@@ -529,6 +677,64 @@
     let expRowCounter = 0;
     let mutasiRowCounter = 0;
 
+    // ─── KONTROL COLLAPSIBLE HEADER (PORTRAIT DRAG/TAP & LANDSCAPE SLIM SIDEBAR) ───
+    let portraitNavCollapsed = true; // Default tertutup di HP Portrait agar layar menu super luas!
+
+    function setPortraitNavCollapsed(collapsed) {
+      portraitNavCollapsed = collapsed;
+      const sidebar = document.getElementById('workspaceSidebar');
+      const chevron = document.getElementById('portraitToggleChevron');
+      if (!sidebar) return;
+      sidebar.classList.toggle('nav-collapsed', collapsed);
+      if (chevron) {
+        chevron.style.transform = collapsed ? 'rotate(0deg)' : 'rotate(180deg)';
+      }
+    }
+
+    function togglePortraitNav() {
+      setPortraitNavCollapsed(!portraitNavCollapsed);
+    }
+
+    function toggleLandscapeSidebar() {
+      const sidebar = document.getElementById('workspaceSidebar');
+      const icon = document.getElementById('sidebarCollapseIcon');
+      if (!sidebar) return;
+      const isSlim = sidebar.classList.toggle('sidebar-slim');
+      if (icon) {
+        icon.style.transform = isSlim ? 'rotate(180deg)' : 'rotate(0deg)';
+      }
+    }
+
+    // Gesture swipe / drag vertikal pada header & drag bar untuk HP Portrait
+    (function initHeaderTouchGesture() {
+      let startY = 0;
+      let tracking = false;
+      window.addEventListener('DOMContentLoaded', () => {
+        const sidebar = document.getElementById('workspaceSidebar');
+        if (!sidebar) return;
+        sidebar.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) {
+            startY = e.touches[0].clientY;
+            tracking = true;
+          }
+        }, { passive: true });
+        sidebar.addEventListener('touchmove', (e) => {
+          if (!tracking || e.touches.length !== 1) return;
+          const dy = e.touches[0].clientY - startY;
+          if (Math.abs(dy) > 28) {
+            if (dy > 0 && portraitNavCollapsed) {
+              setPortraitNavCollapsed(false);
+              tracking = false;
+            } else if (dy < 0 && !portraitNavCollapsed) {
+              setPortraitNavCollapsed(true);
+              tracking = false;
+            }
+          }
+        }, { passive: true });
+        sidebar.addEventListener('touchend', () => { tracking = false; }, { passive: true });
+      });
+    })();
+
     function togglePasswordVisibility() {
       const input = document.getElementById('loginPassword');
       if (!input) return;
@@ -571,20 +777,22 @@
       document.getElementById('appContainer').classList.remove('hidden');
       document.getElementById('headerBranchName').textContent = activeBranch.name;
 
+      // Default collapsed pada HP Portrait agar hemat tempat
+      setPortraitNavCollapsed(true);
+
       const btnReprint = document.getElementById('btnReprintLast');
       const btnConfirm = document.getElementById('btnPreviewConfirm');
       const sidebarDetail = document.getElementById('sidebarSyncDetail');
       if (!IS_ANDROID_RAWBT) {
         if (btnReprint) btnReprint.classList.add('hidden');
         if (btnConfirm) btnConfirm.textContent = 'Simpan Penjualan';
-        if (sidebarDetail) sidebarDetail.textContent = 'Mode Desktop (Simpan ke Sheet tanpa print)';
+        if (sidebarDetail) sidebarDetail.textContent = 'Mode Desktop (Simpan ke Sheet)';
       } else {
         if (btnReprint) btnReprint.classList.remove('hidden');
         if (btnConfirm) btnConfirm.textContent = 'Simpan & Cetak Struk';
-        if (sidebarDetail) sidebarDetail.textContent = 'Mode 58mm + Watermark Logo aktif';
+        if (sidebarDetail) sidebarDetail.textContent = 'Mode 58mm + Watermark Logo';
       }
 
-      // Gunakan cache versi v2 agar cache lama yang kolomnya salah otomatis terganti
       const cached = localStorage.getItem('meyow_cache_v2_' + activeBranch.id);
       if (cached) {
         try {
@@ -604,7 +812,7 @@
 
     async function fetchBranchData(manual = false) {
       const statusEl = document.getElementById('syncStatus');
-      statusEl.textContent = 'Menghubungkan ke spreadsheet...';
+      statusEl.textContent = 'Menghubungkan...';
       try {
         const res = await fetch(activeBranch.api);
         const json = await res.json();
@@ -646,15 +854,15 @@
         }
 
         localStorage.setItem('meyow_cache_v2_' + activeBranch.id, JSON.stringify(branchData));
-        statusEl.textContent = `Terhubung — ${branchData.menu.length} produk dimuat`;
+        statusEl.textContent = `${branchData.menu.length} produk siap`;
         applyBranchDataToUI();
         if (manual) showToast('Berhasil terhubung ke spreadsheet', 'success');
       } catch (err) {
         if (branchData.menu && branchData.menu.length) {
-          statusEl.textContent = `Mode Offline (${branchData.menu.length} produk cache)`;
+          statusEl.textContent = `Offline (${branchData.menu.length} produk)`;
           if (manual) showToast('Gagal menyegarkan data, memakai cache', 'error');
         } else {
-          statusEl.textContent = 'Belum terhubung ke spreadsheet';
+          statusEl.textContent = 'Belum terhubung';
           showToast('Gagal terhubung. Cek koneksi internet.', 'error');
         }
       }
@@ -670,10 +878,14 @@
         : 'Catat barang masuk dari pusat (Sheet Receive).';
       document.getElementById('btnSubmitMutasi').textContent = isPusat ? 'Simpan ke Sheet Transfer' : 'Simpan ke Sheet Receive';
 
-      const kasirSel = document.getElementById('kasirSelect');
       const savedKasir = localStorage.getItem('meyow_kasir_' + activeBranch.id) || '';
-      kasirSel.innerHTML = '<option value="">Pilih Petugas</option>' +
+      const workerOptionsHtml = '<option value="">Petugas</option>' +
         branchData.workers.map(w => `<option value="${escapeHtml(w)}" ${w === savedKasir ? 'selected' : ''}>${escapeHtml(w)}</option>`).join('');
+
+      const kasirSel = document.getElementById('kasirSelect');
+      const kasirSelMob = document.getElementById('kasirSelectMobile');
+      if (kasirSel) kasirSel.innerHTML = workerOptionsHtml;
+      if (kasirSelMob) kasirSelMob.innerHTML = workerOptionsHtml;
 
       const payOpts = '<option value="">-- Pilih --</option>' + branchData.pembayaran.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
       const bankOpts = '<option value="">-- Pilih --</option>' + branchData.bank.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
@@ -682,19 +894,16 @@
       document.getElementById('payBank').innerHTML = bankOpts;
       document.getElementById('expBank').innerHTML = bankOpts;
 
-      // Datalist untuk Terima / Kirim Barang (Kolom F Settings)
       document.getElementById('bahanDatalist').innerHTML =
         branchData.bahan.map(b => {
           const costVal = b.cost || b.biaya || 0;
           return `<option value="${escapeHtml(b.name)}">${costVal ? formatNum(costVal) : ''}</option>`;
         }).join('');
 
-      // Datalist untuk Pengeluaran (Kolom V Settings: Item Pembelian sejajar dengan Kolom U: Kategori)
       const pembelianList = branchData.pembelianItems || [];
       document.getElementById('pembelianItemDatalist').innerHTML =
         pembelianList.map(p => `<option value="${escapeHtml(p.item)}">${escapeHtml(p.kategori)}</option>`).join('');
 
-      // Perbarui opsi dropdown kategori pada baris pengeluaran yang sudah terbuka
       document.querySelectorAll('.exp-cat-select').forEach(sel => {
         const cur = sel.value;
         sel.innerHTML = branchData.kategori.map(k => `<option value="${escapeHtml(k)}" ${k === cur ? 'selected' : ''}>${escapeHtml(k)}</option>`).join('');
@@ -705,10 +914,28 @@
 
     function saveKasir() {
       const val = document.getElementById('kasirSelect').value;
+      const mob = document.getElementById('kasirSelectMobile');
+      if (mob) mob.value = val;
+      localStorage.setItem('meyow_kasir_' + activeBranch.id, val);
+    }
+
+    function syncKasirFromMobile() {
+      const val = document.getElementById('kasirSelectMobile').value;
+      const desk = document.getElementById('kasirSelect');
+      if (desk) desk.value = val;
       localStorage.setItem('meyow_kasir_' + activeBranch.id, val);
     }
 
     function switchTab(tab) {
+      const shortNames = {
+        kasir: 'Kasir',
+        pengeluaran: 'Keluar',
+        mutasi: branchData.branchType === 'pusat' ? 'Kirim' : 'Terima',
+        riwayat: 'Riwayat'
+      };
+      const shortBadge = document.getElementById('activeTabShortLabel');
+      if (shortBadge) shortBadge.textContent = shortNames[tab] || 'Menu';
+
       ['kasir', 'pengeluaran', 'mutasi', 'riwayat'].forEach(t => {
         document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById('tab-' + t);
@@ -718,6 +945,9 @@
           btn.style.cssText = 'background-color: transparent; color: #7C5C4E;';
         }
       });
+
+      // Otomatis lipat kembali menu navigasi di mode Portrait setelah memilih tab
+      setPortraitNavCollapsed(true);
     }
 
     function setMenuFilter(cat) {
@@ -752,7 +982,7 @@
 
       grid.innerHTML = filtered.map(item => `
         <button type="button" onclick="addToCart('${escapeJs(item.name)}', ${Number(item.price) || 0})"
-          class="warm-card p-3.5 rounded-2xl text-left shadow-sm transition active:scale-[0.98] flex flex-col justify-between h-24 hover:border-[#E85D1A] cursor-pointer">
+          class="warm-card p-3 rounded-2xl text-left shadow-sm transition active:scale-[0.98] flex flex-col justify-between h-20 sm:h-24 hover:border-[#E85D1A] cursor-pointer">
           <span class="font-bold text-xs sm:text-sm line-clamp-2 leading-snug" style="color: #3B120B;">${escapeHtml(item.name)}</span>
           <span class="font-extrabold text-xs sm:text-sm" style="color: #E85D1A;">Rp ${formatNum(item.price)}</span>
         </button>
@@ -829,7 +1059,7 @@
       }
 
       if (!cart.length) {
-        list.innerHTML = '<p class="text-xs text-center py-8" style="color: #7C5C4E;">Belum ada item dipilih.</p>';
+        list.innerHTML = '<p class="text-xs text-center py-6" style="color: #7C5C4E;">Belum ada item dipilih.</p>';
         updateCartTotals();
         return;
       }
@@ -1155,7 +1385,7 @@
     }
 
     function openPreviewStruk() {
-      const kasir = document.getElementById('kasirSelect').value;
+      const kasir = document.getElementById('kasirSelect').value || document.getElementById('kasirSelectMobile')?.value || '';
       if (!kasir) { showToast('Pilih petugas kasir dulu', 'error'); return; }
       if (!cart.length) { showToast('Pilih minimal 1 produk', 'error'); return; }
 
@@ -1305,7 +1535,6 @@
       if (nameVal) {
         const matched = lookupPembelianItem(nameVal);
         if (matched && catSelect) {
-          // Otomatis pilih kategori dari Kolom U yang sejajar dengan Kolom V
           const opt = Array.from(catSelect.options).find(o => o.value.toLowerCase() === matched.kategori.toLowerCase());
           if (opt) {
             catSelect.value = opt.value;
@@ -1314,7 +1543,6 @@
         } else {
           if (badgeEl) badgeEl.classList.add('hidden');
         }
-        // Otomatis isi kolom Keterangan/Item jika belum diedit manual
         if (itemInput && itemInput.dataset.manual !== 'true') {
           itemInput.value = matched ? matched.item : nameVal;
         }
@@ -1338,7 +1566,7 @@
 
       const div = document.createElement('div');
       div.id = `pe-row-${id}`;
-      div.className = 'p-4 rounded-xl border space-y-3';
+      div.className = 'p-3.5 sm:p-4 rounded-xl border space-y-3';
       div.style.cssText = 'background-color: #FDF8EE; border-color: #E6D8C0;';
       div.innerHTML = `
         <div class="flex items-center justify-between">
@@ -1348,7 +1576,7 @@
           </div>
           <button type="button" onclick="removeDynamicRow('pe-row-${id}', 'exp')" class="text-xs font-bold" style="color: #E85D1A;">Hapus</button>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
           <div>
             <label class="font-bold block mb-1" style="color: #7C5C4E;">Nama Bahan / Pengeluaran</label>
             <input type="text" id="pe-bahan-${id}" list="pembelianItemDatalist" placeholder="Pilih item dari Settings atau ketik..." oninput="onExpenseItemChange(${id})" onchange="onExpenseItemChange(${id})" class="w-full px-3 py-2 rounded-xl warm-input" />
@@ -1362,7 +1590,7 @@
             <input type="text" id="pe-item-${id}" oninput="this.dataset.manual='true'" placeholder="Detail item (otomatis/opsional)" class="w-full px-3 py-2 rounded-xl warm-input" />
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-3 text-xs">
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
           <div>
             <label class="font-bold block mb-1" style="color: #7C5C4E;">Jumlah</label>
             <input type="number" id="pe-qty-${id}" min="1" value="1" oninput="updatePengeluaranSummary()" class="w-full px-3 py-2 rounded-xl warm-input font-bold" />
@@ -1478,7 +1706,7 @@
       const container = document.getElementById('mutasiItems');
       const div = document.createElement('div');
       div.id = `t-row-${id}`;
-      div.className = 'p-4 rounded-xl border space-y-3';
+      div.className = 'p-3.5 sm:p-4 rounded-xl border space-y-3';
       div.style.cssText = 'background-color: #FDF8EE; border-color: #E6D8C0;';
       div.innerHTML = `
         <div class="flex items-center justify-between">
@@ -1489,7 +1717,7 @@
           <label class="font-bold block mb-1" style="color: #7C5C4E;">Nama Barang / Bahan</label>
           <input type="text" id="t-nama-${id}" list="bahanDatalist" placeholder="Cari atau ketik nama barang..." oninput="updateMutasiSummary()" class="w-full px-3 py-2 rounded-xl warm-input" />
         </div>
-        <div class="grid grid-cols-2 gap-3 text-xs">
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
           <div>
             <label class="font-bold block mb-1" style="color: #7C5C4E;">Jumlah</label>
             <input type="number" id="t-qty-${id}" min="1" value="1" oninput="updateMutasiSummary()" class="w-full px-3 py-2 rounded-xl warm-input font-bold" />
