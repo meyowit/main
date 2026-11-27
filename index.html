@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Meyow Dimsum — Point of Sale</title>
+  <title>Meyow Dimsum</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#5C130B" />
   <link rel="icon" href="icon-192.png" />
@@ -68,15 +68,6 @@
       line-height: 1.5;
       white-space: pre-wrap;
       word-break: break-word;
-    }
-    @media print {
-      body * { visibility: hidden; }
-      #printArea, #printArea * { visibility: visible; }
-      #printArea {
-        position: fixed; left: 0; top: 0; width: 58mm; padding: 2mm;
-        font-family: 'Courier New', monospace; font-size: 11px; color: #000; background: #fff;
-        white-space: pre-wrap;
-      }
     }
   </style>
 </head>
@@ -222,7 +213,7 @@
       <div class="hidden lg:block p-6 border-t space-y-3" style="border-color: #EFE5D1;">
         <div class="p-3 rounded-xl text-xs" style="background-color: #FDF8EE; border: 1px solid #E6D8C0;">
           <p class="font-bold" style="color: #5C130B;">Printer Thermal RawBT</p>
-          <p id="sidebarSyncDetail" class="mt-0.5" style="color: #7C5C4E;">Mode 58mm + Watermark Logo aktif</p>
+          <p id="sidebarSyncDetail" class="mt-0.5" style="color: #7C5C4E;">Khusus perangkat Android + RawBT</p>
         </div>
         <button type="button" onclick="logout()"
           class="w-full py-2.5 px-4 rounded-xl text-xs font-bold border transition hover:opacity-90 cursor-pointer"
@@ -355,8 +346,8 @@
                   style="background-color: #5C130B;">
                   Preview & Simpan Penjualan
                 </button>
-                <button type="button" onclick="reprintLastStruk()"
-                  class="w-full py-2.5 rounded-xl font-bold text-xs border transition hover:opacity-90 cursor-pointer"
+                <button type="button" id="btnReprintLast" onclick="reprintLastStruk()"
+                  class="rawbt-only w-full py-2.5 rounded-xl font-bold text-xs border transition hover:opacity-90 cursor-pointer"
                   style="background-color: #FDF8EE; border-color: #DFCDAE; color: #5C130B;">
                   Cetak Ulang Struk Terakhir
                 </button>
@@ -447,7 +438,7 @@
           <div class="flex items-center justify-between border-b pb-3.5" style="border-color: #EFE5D1;">
             <div>
               <h3 class="font-extrabold text-lg" style="color: #5C130B;">Riwayat Transaksi Sesi Ini</h3>
-              <p class="text-xs mt-0.5" style="color: #7C5C4E;">Log transaksi & cetak ulang struk dari perangkat ini.</p>
+              <p class="text-xs mt-0.5" style="color: #7C5C4E;">Log transaksi sesi aktif dari perangkat ini.</p>
             </div>
             <button type="button" onclick="clearSessionHistory()" class="text-xs font-bold px-3 py-1.5 rounded-lg" style="background-color: #FDECE2; color: #E85D1A;">
               Bersihkan Log
@@ -464,7 +455,7 @@
   <div id="previewOverlay" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background-color: rgba(35, 12, 6, 0.65);">
     <div class="w-full max-w-md rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[88vh] warm-card">
       <div class="flex items-center justify-between px-5 py-3.5 border-b" style="background-color: #F7EFE0; border-color: #E6D8C0;">
-        <span class="font-extrabold text-sm" style="color: #5C130B;">Preview Struk Thermal (58mm)</span>
+        <span class="font-extrabold text-sm" style="color: #5C130B;">Preview Transaksi & Struk</span>
         <button type="button" onclick="closePreviewModal()" class="text-sm font-bold px-2 py-1 rounded-lg" style="color: #7C5C4E;">Tutup</button>
       </div>
       <div class="p-4 overflow-y-auto" style="background-color: #EFE5D1;">
@@ -486,9 +477,6 @@
 
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-full text-xs font-bold shadow-lg border"></div>
-
-  <!-- FALLBACK PRINT AREA (DESKTOP) -->
-  <div id="printArea" class="hidden"></div>
 
   <script>
     // ─── Konfigurasi Cabang ──────────────────────────────────
@@ -513,6 +501,9 @@
       }
     };
 
+    // ─── Deteksi Perangkat Android (RawBT) ────────────────────
+    const IS_ANDROID_RAWBT = /Android/i.test(navigator.userAgent);
+
     // ─── Konfigurasi Print Struk RawBT 58mm + Watermark ────────
     const RECEIPT_WIDTH = 32;
     const STRUK_IMG_WIDTH = 384;
@@ -531,7 +522,7 @@
       branchType: 'pusat'
     };
     let cart = [];
-    let adjType = 'diskon_rp'; // 'diskon_rp' | 'diskon_pct' | 'admin'
+    let adjType = 'diskon_rp';
     let menuFilter = 'ALL';
     let pendingSaleData = null;
     let lastStrukText = localStorage.getItem('meyow_last_struk') || null;
@@ -580,6 +571,19 @@
       document.getElementById('appContainer').classList.remove('hidden');
       document.getElementById('headerBranchName').textContent = activeBranch.name;
 
+      const btnReprint = document.getElementById('btnReprintLast');
+      const btnConfirm = document.getElementById('btnPreviewConfirm');
+      const sidebarDetail = document.getElementById('sidebarSyncDetail');
+      if (!IS_ANDROID_RAWBT) {
+        if (btnReprint) btnReprint.classList.add('hidden');
+        if (btnConfirm) btnConfirm.textContent = 'Simpan Penjualan';
+        if (sidebarDetail) sidebarDetail.textContent = 'Mode Desktop (Simpan ke Sheet tanpa print)';
+      } else {
+        if (btnReprint) btnReprint.classList.remove('hidden');
+        if (btnConfirm) btnConfirm.textContent = 'Simpan & Cetak Struk';
+        if (sidebarDetail) sidebarDetail.textContent = 'Mode 58mm + Watermark Logo aktif';
+      }
+
       const cached = localStorage.getItem('meyow_cache_' + activeBranch.id);
       if (cached) {
         try {
@@ -597,7 +601,6 @@
       fetchBranchData(false);
     }
 
-    // ─── Sinkronisasi Data Dual-Mode (Unified + Legacy Ponlab Fallback) ───
     async function fetchBranchData(manual = false) {
       const statusEl = document.getElementById('syncStatus');
       statusEl.textContent = 'Menghubungkan ke spreadsheet...';
@@ -1091,13 +1094,9 @@
     }
 
     function printToRawBT(text) {
-      try {
-        const encoded = encodeURIComponent(text);
-        const intentUrl = `intent:${encoded}#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;`;
-        window.location.href = intentUrl;
-      } catch (e) {
-        fallbackBrowserPrint(text);
-      }
+      const encoded = encodeURIComponent(text);
+      const intentUrl = `intent:${encoded}#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;`;
+      window.location.href = intentUrl;
     }
 
     function printToRawBTImage(base64png) {
@@ -1105,20 +1104,8 @@
       window.location.href = intentUrl;
     }
 
-    function fallbackBrowserPrint(text) {
-      const area = document.getElementById('printArea');
-      area.textContent = text;
-      area.classList.remove('hidden');
-      window.print();
-      area.classList.add('hidden');
-    }
-
     async function printStruk(text) {
-      const isAndroid = /Android/i.test(navigator.userAgent);
-      if (!isAndroid) {
-        fallbackBrowserPrint(text);
-        return;
-      }
+      if (!IS_ANDROID_RAWBT) return;
       try {
         const base64 = await buildStrukImage(text);
         printToRawBTImage(base64);
@@ -1128,6 +1115,7 @@
     }
 
     function reprintLastStruk() {
+      if (!IS_ANDROID_RAWBT) return;
       if (!lastStrukText) {
         showToast('Belum ada struk untuk dicetak', 'error');
         return;
@@ -1136,6 +1124,7 @@
     }
 
     function reprintHistoryItem(idx) {
+      if (!IS_ANDROID_RAWBT) return;
       const key = 'meyow_history_' + activeBranch.id;
       const list = JSON.parse(localStorage.getItem(key) || '[]');
       if (list[idx] && list[idx].strukText) {
@@ -1145,7 +1134,16 @@
       }
     }
 
-    // ─── Preview & Submit Penjualan ──────────────────────────
+    function generateLegacyInvoiceFallback() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const dateStr = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+      const key = 'meyow_inv_seq_' + activeBranch.id + '_' + dateStr;
+      const nextSeq = (parseInt(localStorage.getItem(key) || '0', 10) || 0) + 1;
+      localStorage.setItem(key, String(nextSeq));
+      return `INV-${dateStr}-${pad(nextSeq)}`;
+    }
+
     function openPreviewStruk() {
       const kasir = document.getElementById('kasirSelect').value;
       if (!kasir) { showToast('Pilih petugas kasir dulu', 'error'); return; }
@@ -1171,7 +1169,7 @@
 
       const itemsCopy = cart.map(c => ({ name: c.name, qty: c.qty, price: c.price, subtotal: c.price * c.qty }));
       const previewText = buildStrukText(itemsCopy, adjType, adjVal, pctVal, grandTotal, pembayaran, bank, {
-        worker: kasir, pembeli, cashGiven, kembalian, kodeInvoice: '-- (otomatis saat disimpan)'
+        worker: kasir, pembeli, cashGiven, kembalian, kodeInvoice: 'INV-YYYYMMDD-XX (otomatis)'
       });
 
       pendingSaleData = {
@@ -1211,7 +1209,6 @@
       btn.textContent = 'Menyimpan...';
 
       const now = getNowFormatted();
-      const invoice = 'INV-' + Date.now().toString().slice(-6);
       const totalQtyMenu = items.reduce((sum, it) => sum + Number(it.qty || 0), 0);
 
       const legacyItems = items.map((it, idx) => ({
@@ -1231,7 +1228,6 @@
         ? {
             action: 'sale',
             timestamp: now,
-            invoice: invoice,
             kasir: kasir,
             customer: pembeli,
             payment: pembayaran,
@@ -1254,7 +1250,7 @@
         const json = await res.json();
         if (json.status !== 'success' && !json.success) throw new Error(json.message || json.error || 'Gagal menyimpan');
 
-        const finalInvoice = json.kodeInvoice || invoice;
+        const finalInvoice = json.kodeInvoice || json.invoice || generateLegacyInvoiceFallback();
         const finalStrukText = buildStrukText(items, curAdjType, adjVal, pctVal, grandTotal, pembayaran, bank, {
           worker: kasir, pembeli, cashGiven, kembalian, kodeInvoice: finalInvoice
         });
@@ -1264,38 +1260,32 @@
         saveToSessionHistory({
           type: 'Penjualan',
           time: now,
-          detail: `${pembeli} • ${items.length} item (${pembayaran})`,
+          detail: `${finalInvoice} • ${pembeli} • ${items.length} item (${pembayaran})`,
           total: grandTotal,
           strukText: finalStrukText
         });
 
-        printStruk(finalStrukText);
+        await printStruk(finalStrukText);
         closePreviewModal();
         clearCart();
-        showToast('Penjualan berhasil disimpan & dicetak', 'success');
+        showToast(IS_ANDROID_RAWBT ? 'Penjualan berhasil disimpan & dicetak' : 'Penjualan berhasil disimpan ke sheet', 'success');
       } catch (err) {
         showToast('Gagal: ' + err.message, 'error');
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Simpan & Cetak Struk';
+        btn.textContent = IS_ANDROID_RAWBT ? 'Simpan & Cetak Struk' : 'Simpan Penjualan';
       }
     }
 
-    // ─── Rekomendasi Otomatis Kategori & Item Pengeluaran ─────
     function recommendExpenseCategory(rawName) {
       const q = String(rawName || '').trim().toLowerCase();
       if (!q) return { kategori: '', item: '' };
 
-      const exactBahan = branchData.bahan.find(b => b.name.toLowerCase() === q);
-      if (exactBahan && exactBahan.kategori) {
-        return { kategori: exactBahan.kategori, item: exactBahan.item || exactBahan.name };
+      if (/^air(\s|$)|air\s*(galon|mineral|bersih|pdam)|galon|aqua|le\s*minerale|listrik|token|pln|wifi|internet|kuota|pulsa|sewa|kontrak|kebersihan|keamanan|sampah/.test(q)) {
+        return { kategori: 'Operasional', item: rawName.trim() };
       }
-
       if (/kasbon|gaji|bonus|lembur|insentif|thr|upah|aulia|adiva|worker|karyawan/.test(q)) {
         return { kategori: 'Operasional', item: 'Gaji / Kasbon Karyawan' };
-      }
-      if (/listrik|token|pln|air|pdam|wifi|internet|kuota|pulsa|sewa|kontrak|kebersihan|keamanan|sampah/.test(q)) {
-        return { kategori: 'Operasional', item: 'Utilitas & Operasional' };
       }
       if (/iklan|ads|promo|banner|spanduk|brosur|stiker|konten|endorse|marketing|logo/.test(q)) {
         return { kategori: 'Marketing', item: 'Promosi & Marketing' };
@@ -1310,6 +1300,11 @@
         return { kategori: 'HPP', item: rawName.trim() };
       }
 
+      const exactBahan = branchData.bahan.find(b => b.name.toLowerCase() === q);
+      if (exactBahan && exactBahan.kategori) {
+        return { kategori: exactBahan.kategori, item: exactBahan.item || exactBahan.name };
+      }
+
       return { kategori: 'Operasional', item: rawName.trim() };
     }
 
@@ -1320,17 +1315,21 @@
       const badgeEl = document.getElementById(`pe-auto-badge-${id}`);
 
       const nameVal = (nameInput?.value || '').trim();
-      if (nameVal && catSelect && catSelect.dataset.manual !== 'true') {
+      if (nameVal) {
         const rec = recommendExpenseCategory(nameVal);
-        if (rec.kategori && Array.from(catSelect.options).some(o => o.value === rec.kategori)) {
-          catSelect.value = rec.kategori;
-          if (badgeEl) badgeEl.classList.remove('hidden');
+        if (catSelect && catSelect.dataset.manual !== 'true' && rec.kategori) {
+          const matchedOpt = Array.from(catSelect.options).find(o => o.value.toLowerCase() === rec.kategori.toLowerCase());
+          if (matchedOpt) {
+            catSelect.value = matchedOpt.value;
+            if (badgeEl) badgeEl.classList.remove('hidden');
+          }
         }
         if (itemInput && itemInput.dataset.manual !== 'true' && rec.item) {
           itemInput.value = rec.item;
         }
-      } else if (!nameVal && badgeEl) {
-        badgeEl.classList.add('hidden');
+      } else {
+        if (badgeEl) badgeEl.classList.add('hidden');
+        if (itemInput && itemInput.dataset.manual !== 'true') itemInput.value = '';
       }
       updatePengeluaranSummary();
     }
@@ -1342,7 +1341,6 @@
       if (badgeEl) badgeEl.classList.add('hidden');
     }
 
-    // ─── Pengeluaran Multi-Item ──────────────────────────────
     function addPengeluaranItem() {
       expRowCounter++;
       const id = expRowCounter;
@@ -1364,7 +1362,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <div>
             <label class="font-bold block mb-1" style="color: #7C5C4E;">Nama Bahan / Pengeluaran</label>
-            <input type="text" id="pe-bahan-${id}" list="bahanDatalist" placeholder="Cari atau ketik nama..." oninput="onExpenseBahanInput(${id})" class="w-full px-3 py-2 rounded-xl warm-input" />
+            <input type="text" id="pe-bahan-${id}" list="bahanDatalist" placeholder="Cari atau ketik nama..." oninput="onExpenseBahanInput(${id})" onchange="onExpenseBahanInput(${id})" class="w-full px-3 py-2 rounded-xl warm-input" />
           </div>
           <div>
             <label class="font-bold block mb-1" style="color: #7C5C4E;">Kategori (Bisa Diubah)</label>
@@ -1484,7 +1482,6 @@
       }
     }
 
-    // ─── Mutasi Barang (Terima / Transfer) Multi-Item ────────
     function addMutasiItemRow() {
       mutasiRowCounter++;
       const id = mutasiRowCounter;
@@ -1598,7 +1595,6 @@
       else updateMutasiSummary();
     }
 
-    // ─── Riwayat Sesi & Utils ────────────────────────────────
     function saveToSessionHistory(entry) {
       const key = 'meyow_history_' + activeBranch.id;
       const list = JSON.parse(localStorage.getItem(key) || '[]');
@@ -1623,7 +1619,7 @@
           </div>
           <div class="flex items-center gap-3">
             <span class="font-extrabold" style="color: #5C130B;">Rp ${formatNum(item.total)}</span>
-            ${item.strukText ? `<button type="button" onclick="reprintHistoryItem(${idx})" class="px-2.5 py-1.5 rounded-lg font-bold text-[11px] border" style="background-color:#FFFDF9; border-color:#DFCDAE; color:#5C130B;">Cetak Struk</button>` : ''}
+            ${(IS_ANDROID_RAWBT && item.strukText) ? `<button type="button" onclick="reprintHistoryItem(${idx})" class="px-2.5 py-1.5 rounded-lg font-bold text-[11px] border" style="background-color:#FFFDF9; border-color:#DFCDAE; color:#5C130B;">Cetak Struk</button>` : ''}
           </div>
         </div>
       `).join('');
