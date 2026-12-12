@@ -70,6 +70,57 @@
       word-break: break-word;
     }
 
+    /* ─── ANIMASI INTERAKTIF KARTU MENU (SERAGAM PC HOVER & MOBILE TOUCH/HOLD) ─── */
+    .menu-item-card {
+      position: relative;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-warm);
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.16s ease,
+                  background-color 0.16s ease,
+                  box-shadow 0.16s ease;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    /* Hover di perangkat yang punya pointer/mouse (PC/Laptop) */
+    @media (hover: hover) and (pointer: fine) {
+      .menu-item-card:hover {
+        border-color: #E85D1A;
+        background-color: #FFF5EC;
+        transform: translateY(-2px) scale(1.015);
+        box-shadow: 0 8px 20px -4px rgba(232, 93, 26, 0.24), 0 0 0 2px rgba(232, 93, 26, 0.22);
+      }
+    }
+    /* Saat diklik / ditahan dengan jari (Mobile) maupun mouse (PC) */
+    .menu-item-card:active,
+    .menu-item-card.is-pressed {
+      border-color: #E85D1A !important;
+      background-color: #FDECE2 !important;
+      transform: scale(0.965) !important;
+      box-shadow: 0 0 0 3px rgba(232, 93, 26, 0.36), 0 6px 16px -2px rgba(92, 19, 11, 0.2) !important;
+    }
+    .menu-item-card:active .menu-card-title,
+    .menu-item-card.is-pressed .menu-card-title {
+      color: #5C130B !important;
+    }
+    .menu-item-card:active .menu-card-badge,
+    .menu-item-card.is-pressed .menu-card-badge {
+      opacity: 1;
+      transform: scale(1);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .menu-item-card:hover .menu-card-badge {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    .menu-card-badge {
+      opacity: 0;
+      transform: scale(0.85);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
     /* ─── RESPONSIVE WORKSPACE SHELL (PORTRAIT COMPACT + LANDSCAPE SLIM SIDEBAR + COLLAPSIBLE) ─── */
     #appContainer {
       min-height: 100vh;
@@ -385,11 +436,11 @@
                 class="w-full pl-9 pr-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm warm-input" />
             </div>
             <div id="categoryFilter" class="flex gap-1.5 overflow-x-auto no-scrollbar">
-              <button type="button" onclick="setMenuFilter('ALL')" class="menu-cat-btn px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">Semua</button>
-              <button type="button" onclick="setMenuFilter('Kukus')" class="menu-cat-btn px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">Kukus</button>
-              <button type="button" onclick="setMenuFilter('Goreng')" class="menu-cat-btn px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">Goreng</button>
-              <button type="button" onclick="setMenuFilter('Bakar')" class="menu-cat-btn px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">Bakar</button>
-              <button type="button" onclick="setMenuFilter('Pax')" class="menu-cat-btn px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">Party / Cake</button>
+              <button type="button" onclick="setMenuFilter('ALL')" class="menu-cat-btn px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">Semua</button>
+              <button type="button" onclick="setMenuFilter('Kukus')" class="menu-cat-btn px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">Kukus</button>
+              <button type="button" onclick="setMenuFilter('Goreng')" class="menu-cat-btn px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">Goreng</button>
+              <button type="button" onclick="setMenuFilter('Kuah')" class="menu-cat-btn px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">Kuah</button>
+              <button type="button" onclick="setMenuFilter('Pax')" class="menu-cat-btn px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">Party / Cake</button>
             </div>
           </div>
 
@@ -678,7 +729,7 @@
     let mutasiRowCounter = 0;
 
     // ─── KONTROL COLLAPSIBLE HEADER (PORTRAIT DRAG/TAP & LANDSCAPE SLIM SIDEBAR) ───
-    let portraitNavCollapsed = true; // Default tertutup di HP Portrait agar layar menu super luas!
+    let portraitNavCollapsed = true;
 
     function setPortraitNavCollapsed(collapsed) {
       portraitNavCollapsed = collapsed;
@@ -705,7 +756,6 @@
       }
     }
 
-    // Gesture swipe / drag vertikal pada header & drag bar untuk HP Portrait
     (function initHeaderTouchGesture() {
       let startY = 0;
       let tracking = false;
@@ -732,6 +782,29 @@
           }
         }, { passive: true });
         sidebar.addEventListener('touchend', () => { tracking = false; }, { passive: true });
+      });
+    })();
+
+    // ─── DELEGASI TOUCH HOLD / POINTER FEEDBACK PADA KARTU MENU (MOBILE & PC) ───
+    (function initMenuCardTouchFeedback() {
+      window.addEventListener('DOMContentLoaded', () => {
+        const grid = document.getElementById('menuGrid');
+        if (!grid) return;
+
+        const clearPressed = () => {
+          grid.querySelectorAll('.menu-item-card.is-pressed').forEach(el => el.classList.remove('is-pressed'));
+        };
+
+        grid.addEventListener('pointerdown', (e) => {
+          const card = e.target.closest('.menu-item-card');
+          if (!card) return;
+          clearPressed();
+          card.classList.add('is-pressed');
+        }, { passive: true });
+
+        grid.addEventListener('pointerup', clearPressed, { passive: true });
+        grid.addEventListener('pointercancel', clearPressed, { passive: true });
+        grid.addEventListener('pointerleave', clearPressed, { passive: true });
       });
     })();
 
@@ -777,7 +850,6 @@
       document.getElementById('appContainer').classList.remove('hidden');
       document.getElementById('headerBranchName').textContent = activeBranch.name;
 
-      // Default collapsed pada HP Portrait agar hemat tempat
       setPortraitNavCollapsed(true);
 
       const btnReprint = document.getElementById('btnReprintLast');
@@ -946,7 +1018,6 @@
         }
       });
 
-      // Otomatis lipat kembali menu navigasi di mode Portrait setelah memilih tab
       setPortraitNavCollapsed(true);
     }
 
@@ -982,8 +1053,12 @@
 
       grid.innerHTML = filtered.map(item => `
         <button type="button" onclick="addToCart('${escapeJs(item.name)}', ${Number(item.price) || 0})"
-          class="warm-card p-3 rounded-2xl text-left shadow-sm transition active:scale-[0.98] flex flex-col justify-between h-20 sm:h-24 hover:border-[#E85D1A] cursor-pointer">
-          <span class="font-bold text-xs sm:text-sm line-clamp-2 leading-snug" style="color: #3B120B;">${escapeHtml(item.name)}</span>
+          class="menu-item-card p-3 rounded-2xl text-left shadow-sm flex flex-col justify-between h-20 sm:h-24 cursor-pointer">
+          <div class="flex items-start justify-between gap-1.5 w-full">
+            <span class="menu-card-title font-bold text-xs sm:text-sm line-clamp-2 leading-snug" style="color: #3B120B;">${escapeHtml(item.name)}</span>
+            <span class="menu-card-badge shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-white text-xs font-extrabold"
+              style="background-color: #E85D1A;">+</span>
+          </div>
           <span class="font-extrabold text-xs sm:text-sm" style="color: #E85D1A;">Rp ${formatNum(item.price)}</span>
         </button>
       `).join('');
